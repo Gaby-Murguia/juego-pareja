@@ -11,3 +11,6 @@ git pull origin main
 NUEVO REPO
 git init
 git add .
+git commit -m ""
+git branch -M main
+git remote add origin
