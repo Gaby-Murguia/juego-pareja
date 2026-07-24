@@ -1,0 +1,230 @@
+import tkinter as tk
+from tkinter import messagebox
+import random
+import os
+from PIL import Image, ImageTk
+from tkvideo import tkvideo
+
+class PropuestaApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Una sorpresa para el amor de mi vida 💖")
+        self.root.geometry("600x550") # Aumentamos un poco el tamaño para el video
+        self.root.resizable(False, False)
+
+        self.bg_color_respaldo = "#ffe4e1" 
+        self.root.configure(bg=self.bg_color_respaldo)
+        
+        carpeta_script = os.path.dirname(os.path.abspath(__file__))
+
+        # 2. Apunta directamente a la subcarpeta 'resources'
+        self.directorio_actual = os.path.join(carpeta_script, "resources")
+        
+        # Aquí se manda a llamar la función cuando arranca el programa
+        self.cargar_imagen_fondo()
+
+        # Historial de texto para la aventura gráfica
+        self.historia_textos = [
+            "Hola mi amor... 🥰",
+            "He estado pensando mucho en todo el tiempo que llevamos juntas...",
+            "En las risas, los viajes, las noches de pelis y cada momento compartido.",
+            "Eres mi lugar seguro en el mundo y mi persona favorita. 👩‍❤️‍💋‍👩",
+            "Por eso, hoy preparé algo muy especial para ti..."
+        ]
+        self.index_historia = 0
+        
+        # Preguntas del cuestionario
+        # IMPORTANTE: Escribe las respuestas en minúsculas y sin acentos
+        self.preguntas = [
+            ("¿En qué mes nos hicimos novias/comenzamos a salir? (ej: enero)", "1"),
+            ("¿Cuál fue el lugar de nuestra primera cita?", "2"),
+            ("¿Qué comida pedimos en nuestra primera salida juntas?", "3"),
+            ("¿Cuál es mi mayor manía o costumbre que siempre te da risa?", "4"),
+            ("¿De qué color te gustaría que fuera el sillón de nuestra sala?", "5")
+        ]
+        self.index_pregunta = 0
+        
+        # Iniciar la primera pantalla
+        self.pantalla_historia()
+
+    def cargar_imagen_fondo(self):
+        ruta_fondo = os.path.join(self.directorio_actual, "pride.png")
+        if os.path.exists(ruta_fondo):
+            imagen_original = Image.open(ruta_fondo)
+            imagen_redimensionada = imagen_original.resize((600, 550), Image.Resampling.LANCZOS)
+            self.foto_fondo = ImageTk.PhotoImage(imagen_redimensionada)
+        else:
+            self.foto_fondo = None  
+
+    def aplicar_fondo(self):
+        if self.foto_fondo:
+            lbl_bg = tk.Label(self.root, image=self.foto_fondo)
+            lbl_bg.place(x=0, y=0, relwidth=1, relheight=1)
+            lbl_bg.image = self.foto_fondo
+
+    def limpiar_pantalla(self):
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+    # --- PANTALLA 1: AVENTURA GRÁFICA DE TEXTO ---
+    def pantalla_historia(self):
+
+        self.aplicar_fondo()
+
+        self.label_historia = tk.Label(
+            self.root, text="", font=("Comic Sans MS", 15, "italic"), 
+            bg="#f3bdf1", fg="#c50dee", wraplength=500, justify="center"
+        )
+        self.label_historia.place(relx=0.5, rely=0.4, anchor="center")
+        
+        self.btn_siguiente = tk.Button(
+            self.root, text="Continuar ✨", font=("Comic Sans MS", 12, "bold"),
+            bg="#7c33d6", fg="white", command=self.mostrar_siguiente_texto
+        )
+        self.btn_siguiente.pack(side="bottom", pady=60)
+        self.mostrar_siguiente_texto()
+
+    def mostrar_siguiente_texto(self):
+        if self.index_historia < len(self.historia_textos):
+            texto_actual = self.historia_textos[self.index_historia]
+            self.animar_texto(texto_actual, 0)
+            self.index_historia += 1
+        else:
+            self.pantalla_boton_broma()
+
+    def animar_texto(self, texto, caracter_index):
+        if caracter_index <= len(texto):
+            self.label_historia.config(text=texto[:caracter_index])
+            self.root.after(40, self.animar_texto, texto, caracter_index + 1)
+
+    # --- PANTALLA 2: EL BOTÓN QUE HUYE ---
+    def pantalla_boton_broma(self):
+        self.limpiar_pantalla()
+        
+        pregunta = tk.Label(
+            self.root, 
+            text="¿Aceptas un reto de preguntas para obtener un premio final? 🎁", 
+            font=("Arial", 15, "bold"), bg="#ffe4e1", fg="#d63384", wraplength=500
+        )
+        pregunta.pack(pady=80)
+
+        # Botón Real para avanzar
+        self.btn_iniciar = tk.Button(
+            self.root, text="Iniciar Juego 🚀", font=("Arial", 11, "bold"), 
+            bg="#4caf50", fg="white", command=self.pantalla_cuestionario
+        )
+        self.btn_iniciar.place(x=130, y=240, width=140, height=45)
+
+        # Botón Broma que huye
+        self.btn_sorpresa = tk.Button(
+            self.root, text="Mostrar Sorpresa 🫣", font=("Arial", 11), 
+            bg="#f44336", fg="white"
+        )
+        self.btn_sorpresa.place(x=330, y=240, width=140, height=45)
+        self.btn_sorpresa.bind("<Enter>", self.mover_boton_broma)
+
+    def mover_boton_broma(self, event):
+        nuevo_x = random.randint(30, 430)
+        nuevo_y = random.randint(180, 450)
+        self.btn_sorpresa.place(x=nuevo_x, y=nuevo_y)
+
+    # --- PANTALLA 3: EL CUESTIONARIO (5 PREGUNTAS) ---
+    def pantalla_cuestionario(self):
+        self.limpiar_pantalla()
+        
+        self.lbl_progreso = tk.Label(
+            self.root, text=f"Pregunta {self.index_pregunta + 1} de 5", 
+            font=("Arial", 11, "bold"), bg="#ffe4e1", fg="#6c757d"
+        )
+        self.lbl_progreso.pack(pady=25)
+
+        self.lbl_pregunta = tk.Label(
+            self.root, text=self.preguntas[self.index_pregunta][0], 
+            font=("Arial", 14, "bold"), bg="#ffe4e1", fg="#212529", wraplength=500
+        )
+        self.lbl_pregunta.pack(pady=40)
+
+        self.entrada_respuesta = tk.Entry(self.root, font=("Arial", 13), justify="center", width=30)
+        self.entrada_respuesta.pack(pady=10)
+        self.entrada_respuesta.focus()
+
+        btn_verificar = tk.Button(
+            self.root, text="Responder 🎯", font=("Arial", 11, "bold"), 
+            bg="#d63384", fg="white", command=self.verificar_respuesta
+        )
+        btn_verificar.pack(pady=40)
+
+    def verificar_respuesta(self):
+        respuesta_usuario = self.entrada_respuesta.get().strip().lower()
+        respuesta_correcta = self.preguntas[self.index_pregunta][1].lower()
+
+        if respuesta_usuario == respuesta_correcta:
+            self.index_pregunta += 1
+            if self.index_pregunta < 5:
+                self.pantalla_cuestionario()
+            else:
+                self.pantalla_gran_propuesta()
+        else:
+            messagebox.showerror("¡Ups! 🤭", "Esa no es la respuesta correcta, mi amor. ¡Haz memoria e inténtalo otra vez!")
+
+    # --- PANTALLA 4: LA GRAN PROPUESTA FINAL (CON VIDEO MP4) ---
+    def pantalla_gran_propuesta(self):
+        self.limpiar_pantalla()
+
+        # Contenedor para el video MP4 (Configuramos el tamaño directamente en el Label)
+        lbl_video = tk.Label(self.root, bg="black", width=400, height=250)
+        lbl_video.pack(pady=20)
+
+
+        # --- NOTA SOBRE TU ARCHIVO VIDEO ---
+        # Esto busca la carpeta exacta donde está guardado este archivo .py
+        directorio_actual = os.path.dirname(os.path.abspath(__file__))
+        nombre_video = os.path.join(directorio_actual, "propuesta.MP4") 
+
+        if os.path.exists(nombre_video):
+            # Inicializamos el reproductor de video en bucle (loop=1)
+            player = tkvideo(nombre_video, lbl_video, loop=1, size=(400, 250))
+            player.play()
+        else:
+            lbl_video.config(text="✨ [Video de la propuesta reproduciéndose] ✨\n(Asegúrate de colocar tu archivo MP4 en la carpeta)", fg="white", font=("Arial", 11, "italic"))
+
+        # Mensaje debajo del video
+        lbl_propuesta = tk.Label(
+            self.root, text="¿Te mudarías conmigo a nuestra propia casa? 🏡🔑", 
+            font=("Arial", 15, "bold"), bg="#ffe4e1", fg="#d63384"
+        )
+        lbl_propuesta.pack(pady=15)
+
+        # Botones de decisión final
+        frame_botones = tk.Frame(self.root, bg="#ffe4e1")
+        frame_botones.pack(pady=10)
+
+        btn_si = tk.Button(
+            frame_botones, text="¡SÍ, ACEPTO! 🍾", font=("Arial", 12, "bold"), 
+            bg="#4caf50", fg="white", command=self.celebracion_final, width=12
+        )
+        btn_si.pack(side="left", padx=25)
+
+        btn_no = tk.Button(
+            frame_botones, text="No 😢", font=("Arial", 12, "bold"), 
+            bg="#f44336", fg="white", command=self.respuesta_invalida, width=12
+        )
+        btn_no.pack(side="right", padx=25)
+
+    def celebracion_final(self):
+        messagebox.showinfo(
+            "¡OFICIALMENTE NOS MUDAMOS! 🎉🏡", 
+            "¡SABÍA QUE DIRÍAS QUE SÍ!\n\nNo puedo esperar para empezar esta nueva aventura juntas, decorar nuestro hogar y despertar a tu lado todos los días.\n\n¡TE AMO CON TODO MI CORAZÓN! ❤️"
+        )
+        self.root.destroy()
+
+    def respuesta_invalida(self):
+        messagebox.showwarning(
+            "Error 404: Respuesta no válida ❌", 
+            "Tu corazón y el sistema saben perfectamente que quieres decir que SÍ. 😉\n\nInténtalo de nuevo, mi amor."
+        )
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = PropuestaApp(root)
+    root.mainloop()
