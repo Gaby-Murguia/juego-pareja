@@ -8,9 +8,10 @@ PULL
 git remote add origin https://github.com/Gaby-Murguia/tiempos-caidos-produccion.git
 git pull origin main
 
-NUEVO REPO
+NUEVO REPOSITORIO (Crearlo con anticipocion directamente en github)
 git init
 git add .
 git commit -m ""
 git branch -M main
-git remote add origin
+git remote add origin https://github.com/Gaby-Murguia/juego-pareja.git
+git push -u origin main
