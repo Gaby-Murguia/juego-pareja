@@ -19,9 +19,6 @@ class PropuestaApp:
 
         # 2. Apunta directamente a la subcarpeta 'resources'
         self.directorio_actual = os.path.join(carpeta_script, "resources")
-        
-        # Aquí se manda a llamar la función cuando arranca el programa
-        self.cargar_imagen_fondo()
 
         # Historial de texto para la aventura gráfica
         self.historia_textos = [
@@ -47,14 +44,15 @@ class PropuestaApp:
         # Iniciar la primera pantalla
         self.pantalla_historia()
 
-    def cargar_imagen_fondo(self):
-        ruta_fondo = os.path.join(self.directorio_actual, "pride.png")
+    def cargar_imagen_fondo(self, nombre_archivo):
+        # Busca dinámicamente el archivo que le indiques dentro de resources
+        ruta_fondo = os.path.join(self.directorio_actual, nombre_archivo)
         if os.path.exists(ruta_fondo):
             imagen_original = Image.open(ruta_fondo)
             imagen_redimensionada = imagen_original.resize((600, 550), Image.Resampling.LANCZOS)
             self.foto_fondo = ImageTk.PhotoImage(imagen_redimensionada)
         else:
-            self.foto_fondo = None  
+            self.foto_fondo = None
 
     def aplicar_fondo(self):
         if self.foto_fondo:
@@ -62,14 +60,18 @@ class PropuestaApp:
             lbl_bg.place(x=0, y=0, relwidth=1, relheight=1)
             lbl_bg.image = self.foto_fondo
 
-    def limpiar_pantalla(self):
+    def limpiar_pantalla(self, nombre_fondo_siguiente):
         for widget in self.root.winfo_children():
             widget.destroy()
+        # Primero carga la nueva imagen y luego la estampa en el fondo
+        self.cargar_imagen_fondo(nombre_fondo_siguiente)
+        self.aplicar_fondo()
+
 
     # --- PANTALLA 1: AVENTURA GRÁFICA DE TEXTO ---
     def pantalla_historia(self):
 
-        self.aplicar_fondo()
+        self.limpiar_pantalla("fondo_historia.png")
 
         self.label_historia = tk.Label(
             self.root, text="", font=("Comic Sans MS", 15, "italic"), 
@@ -78,7 +80,7 @@ class PropuestaApp:
         self.label_historia.place(relx=0.5, rely=0.4, anchor="center")
         
         self.btn_siguiente = tk.Button(
-            self.root, text="Continuar ✨", font=("Comic Sans MS", 12, "bold"),
+            self.root, text="Saber...➕", font=("Comic Sans MS", 12, "bold"),
             bg="#7c33d6", fg="white", command=self.mostrar_siguiente_texto
         )
         self.btn_siguiente.pack(side="bottom", pady=60)
@@ -99,33 +101,52 @@ class PropuestaApp:
 
     # --- PANTALLA 2: EL BOTÓN QUE HUYE ---
     def pantalla_boton_broma(self):
-        self.limpiar_pantalla()
+        self.limpiar_pantalla("fondo_broma.jpg")
+        self.aplicar_fondo()
         
         pregunta = tk.Label(
             self.root, 
             text="¿Aceptas un reto de preguntas para obtener un premio final? 🎁", 
-            font=("Arial", 15, "bold"), bg="#ffe4e1", fg="#d63384", wraplength=500
+            font=("Comic Sans MS", 15, "bold"), bg="#f3bdf1", fg="#c50dee", wraplength=500
         )
-        pregunta.pack(pady=80)
+        pregunta.place(relx=0.5, rely=0.4, anchor="center")
 
+        #---BOTONES REAL Y FAKE PARA QUE ADIVIDE CUAL ES EL CORRECTO Y CONTINUAR
         # Botón Real para avanzar
         self.btn_iniciar = tk.Button(
-            self.root, text="Iniciar Juego 🚀", font=("Arial", 11, "bold"), 
-            bg="#4caf50", fg="white", command=self.pantalla_cuestionario
+            self.root, text="❤️", font=("Comic Sans MS", 12, "bold"), 
+            bg="#4c66af", fg="white", command=self.pantalla_cuestionario
         )
-        self.btn_iniciar.place(x=130, y=240, width=140, height=45)
+        self.btn_iniciar.place(x=130, y=300, width=140, height=45)
 
-        # Botón Broma que huye
+        # Botónes Broma que huyen 
         self.btn_sorpresa = tk.Button(
-            self.root, text="Mostrar Sorpresa 🫣", font=("Arial", 11), 
-            bg="#f44336", fg="white"
+            self.root, text="🎁", font=("Comic Sans MS", 12), 
+            bg="#36f4b5", fg="white"
         )
-        self.btn_sorpresa.place(x=330, y=240, width=140, height=45)
+        self.btn_sorpresa.place(x=330, y=300, width=140, height=45)
         self.btn_sorpresa.bind("<Enter>", self.mover_boton_broma)
 
+        # Botónes Broma que huyen
+        self.btn_sorpresa = tk.Button(
+            self.root, text="😲", font=("Comic Sans MS", 12), 
+            bg="#a836f4", fg="white"
+        )
+        self.btn_sorpresa.place(x=330, y=300, width=140, height=45)
+        self.btn_sorpresa.bind("<Enter>", self.mover_boton_broma)
+
+        # Botónes Broma que huyen
+        self.btn_sorpresa = tk.Button(
+            self.root, text="Mostrar Sorpresa 🫣", font=("Comic Sans MS", 12), 
+            bg="#36f4b5", fg="white"
+        )
+        self.btn_sorpresa.place(x=330, y=300, width=140, height=45)
+        self.btn_sorpresa.bind("<Enter>", self.mover_boton_broma)
+
+    # MOVER EL BOTON DE BROMA
     def mover_boton_broma(self, event):
         nuevo_x = random.randint(30, 430)
-        nuevo_y = random.randint(180, 450)
+        nuevo_y = random.randint(180, 300)
         self.btn_sorpresa.place(x=nuevo_x, y=nuevo_y)
 
     # --- PANTALLA 3: EL CUESTIONARIO (5 PREGUNTAS) ---
@@ -134,22 +155,22 @@ class PropuestaApp:
         
         self.lbl_progreso = tk.Label(
             self.root, text=f"Pregunta {self.index_pregunta + 1} de 5", 
-            font=("Arial", 11, "bold"), bg="#ffe4e1", fg="#6c757d"
+            font=("Comic Sans MS", 12, "bold"), bg="#ffe4e1", fg="#6c757d"
         )
         self.lbl_progreso.pack(pady=25)
 
         self.lbl_pregunta = tk.Label(
             self.root, text=self.preguntas[self.index_pregunta][0], 
-            font=("Arial", 14, "bold"), bg="#ffe4e1", fg="#212529", wraplength=500
+            font=("Comic Sans MS", 14, "bold"), bg="#ffe4e1", fg="#212529", wraplength=500
         )
         self.lbl_pregunta.pack(pady=40)
 
-        self.entrada_respuesta = tk.Entry(self.root, font=("Arial", 13), justify="center", width=30)
+        self.entrada_respuesta = tk.Entry(self.root, font=("Comic Sans MS", 13), justify="center", width=30)
         self.entrada_respuesta.pack(pady=10)
         self.entrada_respuesta.focus()
 
         btn_verificar = tk.Button(
-            self.root, text="Responder 🎯", font=("Arial", 11, "bold"), 
+            self.root, text="Responder 🎯", font=("Comic Sans MS", 12, "bold"), 
             bg="#d63384", fg="white", command=self.verificar_respuesta
         )
         btn_verificar.pack(pady=40)
@@ -186,12 +207,12 @@ class PropuestaApp:
             player = tkvideo(nombre_video, lbl_video, loop=1, size=(400, 250))
             player.play()
         else:
-            lbl_video.config(text="✨ [Video de la propuesta reproduciéndose] ✨\n(Asegúrate de colocar tu archivo MP4 en la carpeta)", fg="white", font=("Arial", 11, "italic"))
+            lbl_video.config(text="✨ [Video de la propuesta reproduciéndose] ✨\n(Asegúrate de colocar tu archivo MP4 en la carpeta)", fg="white", font=("Comic Sans MS", 12, "italic"))
 
         # Mensaje debajo del video
         lbl_propuesta = tk.Label(
             self.root, text="¿Te mudarías conmigo a nuestra propia casa? 🏡🔑", 
-            font=("Arial", 15, "bold"), bg="#ffe4e1", fg="#d63384"
+            font=("Comic Sans MS", 15, "bold"), bg="#ffe4e1", fg="#d63384"
         )
         lbl_propuesta.pack(pady=15)
 
@@ -200,13 +221,13 @@ class PropuestaApp:
         frame_botones.pack(pady=10)
 
         btn_si = tk.Button(
-            frame_botones, text="¡SÍ, ACEPTO! 🍾", font=("Arial", 12, "bold"), 
+            frame_botones, text="¡SÍ, ACEPTO! 🍾", font=("Comic Sans MS", 12, "bold"), 
             bg="#4caf50", fg="white", command=self.celebracion_final, width=12
         )
         btn_si.pack(side="left", padx=25)
 
         btn_no = tk.Button(
-            frame_botones, text="No 😢", font=("Arial", 12, "bold"), 
+            frame_botones, text="No 😢", font=("Comic Sans MS", 12, "bold"), 
             bg="#f44336", fg="white", command=self.respuesta_invalida, width=12
         )
         btn_no.pack(side="right", padx=25)

@@ -15,3 +15,7 @@ git commit -m ""
 git branch -M main
 git remote add origin https://github.com/Gaby-Murguia/juego-pareja.git
 git push -u origin main
+
+#SOLAMENTE CUANDO NO SE PUEDA SINCRONIZAR TU CARPETA CON GIT, ESTO REEMPLAZA TODO EL REPO CON TU CARPETA LOCAL
+git push origin main -f
+
