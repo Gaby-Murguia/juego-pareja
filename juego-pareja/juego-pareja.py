@@ -1,7 +1,8 @@
+import os
+import random
 import tkinter as tk
 from tkinter import messagebox
-import random
-import os
+
 from PIL import Image, ImageTk
 from tkvideo import tkvideo
 
@@ -10,36 +11,54 @@ class PropuestaApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Una sorpresa para el amor de mi vida 💖")
-        self.root.geometry("600x550")  # Aumentamos un poco el tamaño para el video
-        #self.root.resizable(False, False)
+        self.root.geometry("600x550")
+        self.root.resizable(False, False)
+
+        # Contador secreto de clics para el botón real
+        self.clics_boton_real = 0
 
         self.bg_color_respaldo = "#ffe4e1"
         self.root.configure(bg=self.bg_color_respaldo)
 
+        # Detectar la ruta exacta de la subcarpeta 'resources'
         carpeta_script = os.path.dirname(os.path.abspath(__file__))
-
-        # 2. Apunta directamente a la subcarpeta 'resources'
         self.directorio_actual = os.path.join(carpeta_script, "resources")
 
-        # Historial de texto para la aventura gráfica
+        # Historial de texto para la aventura gráfica (Pantalla 1)
         self.historia_textos = [
             "Hola mi amor... 🥰",
             "He estado pensando mucho en todo el tiempo que llevamos juntas...",
         ]
         self.index_historia = 0
 
-        # Preguntas del cuestionario
-        # IMPORTANTE: Escribe las respuestas en minúsculas y sin acentos
+        # 🎨 CUESTIONARIO CON FONDOS DINÁMICOS INDIVIDUALES
+        # Formato: ("Pregunta", "Respuesta Correcta", "nombre_del_fondo_en_resources.png/.jpg")
+        # NOTA: Cambia los nombres por tus archivos reales y añade más si deseas (hasta 5)
         self.preguntas = [
-            ("¿En qué mes nos hicimos novias/comenzamos a salir? (ej: enero)", "1")
+            (
+                "¿En qué mes nos hicimos novias/comenzamos a salir? (ej: enero)",
+                "1",
+                "fondo_pregunta1.png",
+            ),
+            ("¿Cuál fue el lugar de nuestra primera cita?", "2", "fondo_pregunta2.png"),
+            (
+                "¿Qué comida pedimos en nuestra primera salida juntas?",
+                "3",
+                "fondo_pregunta3.png",
+            ),
+            ("¿Cuál es mi mayor manía o costumbre?", "4", "fondo_pregunta4.png"),
+            (
+                "¿De qué color te gustaría que fuera el sillón de nuestra sala?",
+                "5",
+                "fondo_pregunta5.png",
+            ),
         ]
         self.index_pregunta = 0
 
-        # Iniciar la primera pantalla
+        # Iniciar el programa mostrando la primera pantalla
         self.pantalla_historia()
 
     def cargar_imagen_fondo(self, nombre_archivo):
-        # Busca dinámicamente el archivo que le indiques dentro de resources
         ruta_fondo = os.path.join(self.directorio_actual, nombre_archivo)
         if os.path.exists(ruta_fondo):
             imagen_original = Image.open(ruta_fondo)
@@ -50,22 +69,20 @@ class PropuestaApp:
         else:
             self.foto_fondo = None
 
-    def aplicar_fondo(self):
+    def limpiar_pantalla(self, nombre_fondo_siguiente):
+        # Borra limpiamente todo lo anterior antes de pintar lo nuevo
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+        # Pinta la nueva imagen de fondo en la capa inicial trasera
+        self.cargar_imagen_fondo(nombre_fondo_siguiente)
         if self.foto_fondo:
             lbl_bg = tk.Label(self.root, image=self.foto_fondo)
             lbl_bg.place(x=0, y=0, relwidth=1, relheight=1)
             lbl_bg.image = self.foto_fondo
 
-    def limpiar_pantalla(self, nombre_fondo_siguiente):
-        for widget in self.root.winfo_children():
-            widget.destroy()
-        # Primero carga la nueva imagen y luego la estampa en el fondo
-        self.cargar_imagen_fondo(nombre_fondo_siguiente)
-        self.aplicar_fondo()
-
     # --- PANTALLA 1: AVENTURA GRÁFICA DE TEXTO ---
     def pantalla_historia(self):
-
         self.limpiar_pantalla("fondo_historia.png")
 
         self.label_historia = tk.Label(
@@ -106,7 +123,6 @@ class PropuestaApp:
     # --- PANTALLA 2: EL BOTÓN QUE HUYE ---
     def pantalla_boton_broma(self):
         self.limpiar_pantalla("fondo_broma.jpg")
-        self.aplicar_fondo()
 
         pregunta = tk.Label(
             self.root,
@@ -118,106 +134,156 @@ class PropuestaApp:
         )
         pregunta.place(relx=0.5, rely=0.3, anchor="center")
 
-        # ---BOTONES REAL Y FAKE PARA QUE ADIVIDE CUAL ES EL CORRECTO Y CONTINUAR
-        # Botón Real para avanzar
+        # Botónes Broma que huyen 1
+        self.btn_sorpresa1 = tk.Button(
+            self.root,
+            text="SI 🎁",
+            font=("Comic Sans MS", 12),
+            bg="#36f4b5",
+            fg="white",
+        )
+        self.btn_sorpresa1.place(
+            relx=0.5, rely=0.5, anchor="center", width=140, height=45
+        )
+        self.btn_sorpresa1.bind(
+            "<Enter>", lambda event: self.mover_boton_broma(event, self.btn_sorpresa1)
+        )
+
+        # Botónes Broma que huyen 2
+        self.btn_sorpresa2 = tk.Button(
+            self.root,
+            text="SI 🏡",
+            font=("Comic Sans MS", 12),
+            bg="#a836f4",
+            fg="white",
+        )
+        self.btn_sorpresa2.place(
+            relx=0.5, rely=0.6, anchor="center", width=140, height=45
+        )
+        self.btn_sorpresa2.bind(
+            "<Enter>", lambda event: self.mover_boton_broma(event, self.btn_sorpresa2)
+        )
+
+        # Botón Real para avanzar (¡Sin el comando directo para que funcione tu contador!)
         self.btn_iniciar = tk.Button(
             self.root,
             text="SI ❤️",
             font=("Comic Sans MS", 12, "bold"),
             bg="#4c66af",
             fg="white",
-            command=self.pantalla_cuestionario,
         )
-        self.btn_iniciar.place(relx=0.5, rely=0.5, anchor="center", width=140, height=45)
-
-        # Botónes Broma que huyen 1
-        self.btn_sorpresa1 = tk.Button(
-            self.root, text="SI 🎁", font=("Comic Sans MS", 12), bg="#36f4b5", fg="white"
+        self.btn_iniciar.place(
+            relx=0.5, rely=0.7, anchor="center", width=140, height=45
         )
-        self.btn_sorpresa1.place(relx=0.5, rely=0.6, anchor="center", width=140, height=45)
-        self.btn_sorpresa1.bind("<Enter>", lambda event: self.mover_boton_broma(event, self.btn_sorpresa1))
-
-        # Botónes Broma que huyen 2
-        self.btn_sorpresa2 = tk.Button(
-            self.root, text="SI 😲", font=("Comic Sans MS", 12), bg="#a836f4", fg="white"
+        self.btn_iniciar.bind(
+            "<ButtonRelease-1>",
+            lambda event: self.mover_boton_real(event, self.btn_iniciar),
         )
-        self.btn_sorpresa2.place(relx=0.5, rely=0.7, anchor="center", width=140, height=45)
-        self.btn_sorpresa2.bind("<Enter>", lambda event: self.mover_boton_broma(event, self.btn_sorpresa2))
 
         # Botónes Broma que huyen 3
         self.btn_sorpresa3 = tk.Button(
             self.root,
-            text="SI 🫣",
+            text="SI 🔑",
             font=("Comic Sans MS", 12),
             bg="#36f4b5",
             fg="white",
         )
-        self.btn_sorpresa3.place(relx=0.5, rely=0.8, anchor="center", width=140, height=45)
-        self.btn_sorpresa3.bind("<Enter>", lambda event: self.mover_boton_broma(event, self.btn_sorpresa3))
+        self.btn_sorpresa3.place(
+            relx=0.5, rely=0.8, anchor="center", width=140, height=45
+        )
+        self.btn_sorpresa3.bind(
+            "<Enter>", lambda event: self.mover_boton_broma(event, self.btn_sorpresa3)
+        )
 
-        
-    # MOVER EL BOTÓN DE BROMA BASADO EN EL TAMAÑO DE LA IMAGEN DE FONDO
+    # MOVER EL BOTÓN DE BROMA (CON TU RANGO DE TEXTO Y COLORES RGB INFINITOS)
     def mover_boton_broma(self, event, boton_a_mover):
-        # 1. Verificar si existe la imagen de fondo, si no, usar el tamaño por defecto (600x550)
-        if self.foto_fondo:
-            ancho_fondo = self.foto_fondo.width()
-            alto_fondo = self.foto_fondo.height()
-        else:
-            ancho_fondo = 600
-            alto_fondo = 550
+        r = random.randint(0, 255)
+        g = random.randint(0, 255)
+        b = random.randint(0, 255)
+        color_rgb_aleatorio = f"#{r:02x}{g:02x}{b:02x}"
 
-        # 2. Medidas fijas de tus botones (140x45) dividido entre 2 para su centro
-        radio_x = 140 / 2  # 70 píxeles
-        radio_y = 45 / 2   # 22.5 píxeles
+        # Tu rango preferido aprobado que no desborda tu pantalla
+        nuevo_x = random.randint(-300, 250)
+        nuevo_y = random.randint(15, 50)
 
-        # 3. Calcular el rango permitido para el CENTRO del botón dentro de la IMAGEN
-        # Agregamos 25 píxeles de margen extra para que no toquen las orillas del PNG
-        limite_min_x = int(radio_x + 25)
-        limite_max_x = int(ancho_fondo - radio_x - 25)
+        boton_a_mover.place(x=nuevo_x, y=nuevo_y, anchor="nw")
+        boton_a_mover.config(bg=color_rgb_aleatorio)
 
-        # Dejamos libre la parte superior (donde está la pregunta) iniciando en el píxel 180
-        limite_min_y = 180
-        limite_max_y = int(alto_fondo - radio_y - 25)
+    # MOVER EL BOTÓN REAL Y CONTAR HASTA 3 CLICS ANTES DE AVANZAR
+    def mover_boton_real(self, event, boton_a_mover):
+        self.clics_boton_real += 1
 
-        # 4. Generar la coordenada aleatoria dentro de la imagen
-        nuevo_x = random.randint(limite_min_x, limite_max_x)
-        nuevo_y = random.randint(limite_min_y, limite_max_y)
+        # Si aún no completa los 3 clics, el botón real cambia de color, salta y congela la pantalla
+        if self.clics_boton_real < 3:
+            r = random.randint(100, 255)
+            g = random.randint(100, 255)
+            b = random.randint(100, 255)
+            color_rgb = f"#{r:02x}{g:02x}{b:02x}"
 
-        # 5. Mover el botón con anclaje al centro
-        boton_a_mover.place(x=nuevo_x, y=nuevo_y, anchor="center")
+            nuevo_x = random.randint(-300, 250)
+            nuevo_y = random.randint(15, 50)
 
+            boton_a_mover.place(x=nuevo_x, y=nuevo_y, anchor="nw")
+            boton_a_mover.config(bg=color_rgb)
+            return  # Detiene la función de golpe para que NO salte al cuestionario todavía
 
+        # Al tercer clic completado con éxito, avanza
+        self.pantalla_cuestionario()
 
-
-    # --- PANTALLA 3: EL CUESTIONARIO (5 PREGUNTAS) ---
+    # --- PANTALLA 3: EL CUESTIONARIO (CON CAPAS DE ORDEN EN TUS FOTOS) ---
     def pantalla_cuestionario(self):
-        self.limpiar_pantalla()
+        # 1. Obtenemos el nombre de la imagen de fondo asignada a esta pregunta específica
+        fondo_pregunta_actual = self.preguntas[self.index_pregunta][2]
 
+        # 2. Limpiamos y forzamos el dibujado de la foto abajo del todo
+        self.limpiar_pantalla(fondo_pregunta_actual)
+
+        total_preguntas = len(self.preguntas)
+
+        # Contador de progreso (Usamos .place para que flote impecable arriba de tu foto)
         self.lbl_progreso = tk.Label(
             self.root,
-            text=f"Pregunta {self.index_pregunta + 1} de 5",
+            text=f"Pregunta {self.index_pregunta + 1} de {total_preguntas}",
             font=("Comic Sans MS", 12, "bold"),
-            bg="#ffe4e1",
-            fg="#6c757d",
+            bg="#f3bdf1",
+            fg="#c50dee",
+            bd=1,
+            relief="solid",
+            padx=5,
         )
-        self.lbl_progreso.pack(pady=25)
+        self.lbl_progreso.place(relx=0.5, rely=0.15, anchor="center")
 
+        # Texto de la pregunta (Flotando arriba de la foto)
+        texto_pregunta = self.preguntas[self.index_pregunta][0]
         self.lbl_pregunta = tk.Label(
             self.root,
-            text=self.preguntas[self.index_pregunta][0],
+            text=texto_pregunta,
             font=("Comic Sans MS", 14, "bold"),
-            bg="#ffe4e1",
+            bg="#f3bdf1",
             fg="#212529",
             wraplength=500,
+            bd=1,
+            relief="solid",
+            padx=10,
+            pady=10,
         )
-        self.lbl_pregunta.pack(pady=40)
+        self.lbl_pregunta.place(relx=0.5, rely=0.35, anchor="center")
 
+        # Campo de entrada blanco para escribir la respuesta (Flotando arriba de la foto)
         self.entrada_respuesta = tk.Entry(
-            self.root, font=("Comic Sans MS", 13), justify="center", width=30
+            self.root,
+            font=(
+                "Comic Sans MS",
+                13,
+            ),
+            justify="center",
+            width=30,
+            bg="#f3bdf1",
         )
-        self.entrada_respuesta.pack(pady=10)
+        self.entrada_respuesta.place(relx=0.5, rely=0.60, anchor="center")
         self.entrada_respuesta.focus()
 
+        # Botón para verificar la respuesta (Flotando arriba de la foto)
         btn_verificar = tk.Button(
             self.root,
             text="Responder 🎯",
@@ -226,7 +292,7 @@ class PropuestaApp:
             fg="white",
             command=self.verificar_respuesta,
         )
-        btn_verificar.pack(pady=40)
+        btn_verificar.place(relx=0.5, rely=0.80, anchor="center", width=160, height=40)
 
     def verificar_respuesta(self):
         respuesta_usuario = self.entrada_respuesta.get().strip().lower()
@@ -234,7 +300,8 @@ class PropuestaApp:
 
         if respuesta_usuario == respuesta_correcta:
             self.index_pregunta += 1
-            if self.index_pregunta < 5:
+            if self.index_pregunta < len(self.preguntas):
+                # Recarga la pantalla con el nuevo fondo dinámico de la siguiente pregunta
                 self.pantalla_cuestionario()
             else:
                 self.pantalla_gran_propuesta()
@@ -246,63 +313,79 @@ class PropuestaApp:
 
     # --- PANTALLA 4: LA GRAN PROPUESTA FINAL (CON VIDEO MP4) ---
     def pantalla_gran_propuesta(self):
-        self.limpiar_pantalla()
+        # Puedes poner una última foto de fondo para el momento del video
+        self.limpiar_pantalla("fondo_pantalla_4.png")
 
-        # Contenedor para el video MP4 (Configuramos el tamaño directamente en el Label)
+        # Contenedor negro para el reproductor de video MP4
         lbl_video = tk.Label(self.root, bg="black", width=400, height=250)
-        lbl_video.pack(pady=20)
+        lbl_video.place(relx=0.5, rely=0.32, anchor="center", width=400, height=250)
 
-        # --- NOTA SOBRE TU ARCHIVO VIDEO ---
-        # Esto busca la carpeta exacta donde está guardado este archivo .py
-        directorio_actual = os.path.dirname(os.path.abspath(__file__))
-        nombre_video = os.path.join(directorio_actual, "propuesta.MP4")
+        # Buscar el archivo de video en tu carpeta resources
+        nombre_video = os.path.join(self.directorio_actual, "propuesta.MP4")
 
         if os.path.exists(nombre_video):
-            # Inicializamos el reproductor de video en bucle (loop=1)
             player = tkvideo(nombre_video, lbl_video, loop=1, size=(400, 250))
             player.play()
         else:
             lbl_video.config(
-                text="✨ [Video de la propuesta reproduciéndose] ✨\n(Asegúrate de colocar tu archivo MP4 en la carpeta)",
+                text=f"✨ [Video de la propuesta] ✨\nNo se encontró en:\n{nombre_video}",
                 fg="white",
-                font=("Comic Sans MS", 12, "italic"),
+                bg="black",
+                font=("Comic Sans MS", 10, "italic"),
+                wraplength=380,
             )
 
-        # Mensaje debajo del video
+        # Mensaje de propuesta flotando debajo del reproductor
         lbl_propuesta = tk.Label(
             self.root,
             text="¿Te mudarías conmigo a nuestra propia casa? 🏡🔑",
             font=("Comic Sans MS", 15, "bold"),
-            bg="#ffe4e1",
-            fg="#d63384",
+            bg="#f3bdf1",
+            fg="#c50dee",
+            bd=1,
+            relief="solid",
+            padx=5,
+            pady=5,
         )
-        lbl_propuesta.pack(pady=15)
+        lbl_propuesta.place(relx=0.5, rely=0.68, anchor="center")
 
-        # Botones de decisión final
-        frame_botones = tk.Frame(self.root, bg="#ffe4e1")
-        frame_botones.pack(pady=10)
+        # Panel de botones de decisión final
+        frame_botones = tk.Frame(self.root)
+        frame_botones.place(relx=0.5, rely=0.82, anchor="center")
 
+        # --- BOTÓN SÍ (SIN BORDES NI BLOQUES BLANCOS) ---
         btn_si = tk.Button(
-            frame_botones,
+            self.root,
             text="¡SÍ, ACEPTO! 🍾",
             font=("Comic Sans MS", 12, "bold"),
             bg="#4caf50",
             fg="white",
             command=self.celebracion_final,
-            width=12,
+            # 📌 EL TRUCO: Eliminamos todos los bordes, relieves y marcos del sistema
+            relief="flat",  # Hace que el botón sea completamente plano
+            bd=0,  # Quita el borde exterior del botón
+            highlightthickness=0,  # Elimina el recuadro blanco de enfoque
+            activebackground="#45a049",  # Color cuando se hace clic (un verde un poco más oscuro)
+            activeforeground="white",
         )
-        btn_si.pack(side="left", padx=25)
+        btn_si.place(relx=0.35, rely=0.82, anchor="center", width=140, height=45)
 
+        # --- BOTÓN NO (SIN BORDES NI BLOQUES BLANCOS) ---
         btn_no = tk.Button(
-            frame_botones,
+            self.root,
             text="No 😢",
             font=("Comic Sans MS", 12, "bold"),
             bg="#f44336",
             fg="white",
             command=self.respuesta_invalida,
-            width=12,
+            # 📌 EL TRUCO: Mismos parámetros para limpiar por completo el botón rojo
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            activebackground="#da190b",  # Color cuando se hace clic (un rojo un poco más oscuro)
+            activeforeground="white",
         )
-        btn_no.pack(side="right", padx=25)
+        btn_no.place(relx=0.65, rely=0.82, anchor="center", width=140, height=45)
 
     def celebracion_final(self):
         messagebox.showinfo(
@@ -318,6 +401,7 @@ class PropuestaApp:
         )
 
 
+# Ejecución de la aplicación de Tkinter
 if __name__ == "__main__":
     root = tk.Tk()
     app = PropuestaApp(root)
